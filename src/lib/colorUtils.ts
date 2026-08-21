@@ -19,6 +19,8 @@ export const templateColorMap: Record<string, ColorScheme> = {
   rose: { border: 'border-rose-300', text: 'text-rose-600', bgLight: 'bg-rose-50', accent: '#e11d48', accentRgb: '225, 29, 72' },
   violet: { border: 'border-violet-300', text: 'text-violet-600', bgLight: 'bg-violet-50', accent: '#8b5cf6', accentRgb: '139, 92, 246' },
   stone: { border: 'border-stone-300', text: 'text-stone-600', bgLight: 'bg-stone-50', accent: '#78716c', accentRgb: '120, 113, 108' },
+  olive: { border: 'border-emerald-300', text: 'text-emerald-700', bgLight: 'bg-emerald-50', accent: '#3d4b26', accentRgb: '61, 75, 38' },
+  terracotta: { border: 'border-orange-300', text: 'text-orange-700', bgLight: 'bg-orange-50', accent: '#c86d51', accentRgb: '200, 109, 81' },
 };
 
 // Function to get a color scheme safely

@@ -115,38 +115,38 @@ const TEMPLATES_DATA: TemplateItem[] = [
   {
     id: 7,
     numberStr: "07",
-    name: "Tech Specialist",
+    name: "Modern Executive",
     category: "Modern",
     experience: "Mid Level",
     industry: "Technology",
     rating: 4.9,
     tag: "Developer",
-    image: "/template1.png",
-    description: "Optimized for technical skills and project highlights."
+    image: "/template7.png",
+    description: "Clean two-column layout with boxed skill pills and rating dots."
   },
   {
     id: 8,
     numberStr: "08",
-    name: "Corporate Leader",
+    name: "Olive Framed",
     category: "Professional",
     experience: "Senior Level",
-    industry: "Executive",
-    rating: 4.5,
-    tag: "Management",
-    image: "/template2.png",
-    description: "Commanding typography designed for leadership roles."
+    industry: "Education",
+    rating: 4.7,
+    tag: "Academic",
+    image: "/template8.png",
+    description: "Structured framed sidebar box with olive typography hierarchy."
   },
   {
     id: 9,
     numberStr: "09",
-    name: "Clean Minimalist",
+    name: "Terracotta Highlight",
     category: "Simple",
     experience: "Entry Level",
     industry: "Business",
-    rating: 4.6,
+    rating: 4.8,
     tag: "Clean",
-    image: "/template3.png",
-    description: "Crisp white space with refined typography hierarchy."
+    image: "/template9.png",
+    description: "Terracotta section title badges with right-aligned contact details."
   },
   {
     id: 10,
