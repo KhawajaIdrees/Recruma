@@ -27,6 +27,13 @@ export async function generateResumePDF(
 
     // Clone element to avoid layout issues
     const clone = resumeElement.cloneNode(true) as HTMLElement;
+
+    // Check if template is 7 or 9 to increase page size during PDF export
+    const isTemplate7or9 = !!(
+      clone.querySelector(".template-layout-7") ||
+      clone.querySelector(".template-layout-9")
+    );
+
     clone.style.position = "absolute";
     clone.style.left = "-9999px";
     clone.style.top = "0";
@@ -50,7 +57,7 @@ export async function generateResumePDF(
     document.body.appendChild(clone);
     await new Promise((r) => setTimeout(r, 400));
 
-    // Calculate actual height ensuring a minimum full page height (1056px = 11 inches at 96 DPI)
+    // Calculate actual height ensuring minimum full page height (1056px = 11 inches at 96 DPI)
     const targetHeight = Math.max(clone.offsetHeight, clone.scrollHeight, 1056);
     const targetWidth = clone.scrollWidth || 816;
 
@@ -67,16 +74,15 @@ export async function generateResumePDF(
 
     document.body.removeChild(clone);
 
-    const pdf = new jsPDF({ orientation: "portrait", unit: "in", format: [8.5, 11] });
     const imgData = canvas.toDataURL("image/png", 1.0);
     const pageWidth = 8.5; // in inches
     const pageHeight = 11; // in inches
-
-    // Total rendered height of the canvas in PDF inches
     const renderedHeightInInches = (canvas.height * pageWidth) / canvas.width;
 
-    if (renderedHeightInInches <= pageHeight + 0.1) {
-      // Standard 1-page resume
+    const pdf = new jsPDF({ orientation: "portrait", unit: "in", format: [pageWidth, pageHeight] });
+
+    if (isTemplate7or9 || renderedHeightInInches <= pageHeight + 0.1) {
+      // Standard 1-page resume for Template 7 & 9 (keeps content on 1 single page)
       pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight);
     } else {
       // Multi-page resume for long content (lots of skills, experience, etc.)
