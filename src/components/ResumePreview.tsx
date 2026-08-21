@@ -243,7 +243,7 @@ function SkillBulletList({
 }: {
   skills: Skill[];
   className?: string;
-  columns?: 1 | 2;
+  columns?: 1 | 2 | 3 | 4;
   bulletColor?: string;
 }) {
   const sanitizeName = (n: string) => {
@@ -276,6 +276,23 @@ function SkillBulletList({
   const resolvedBulletClass = bulletColor.startsWith("bg-")
     ? bulletColor.replace("bg-", "text-")
     : bulletColor;
+
+  if (columns === 3) {
+    return (
+      <div className="w-full flex flex-wrap gap-x-2 gap-y-2">
+        {filtered.map((s) => (
+          <div key={s.id} className="w-[31%] flex items-baseline shrink-0 min-w-0">
+            <span className={`text-[8px] ${resolvedBulletClass} leading-none shrink-0 mr-1.5 select-none`}>
+              ●
+            </span>
+            <span className={`${className} leading-snug break-words flex-1 min-w-0`}>
+              {s.name}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   if (columns === 2) {
     return (
@@ -1494,7 +1511,7 @@ function ResumePreview({
                   >
                     Skills
                   </h2>
-                  <SkillBulletList skills={skills} columns={2} className="text-xs text-slate-700" />
+                  <SkillBulletList skills={skills} columns={3} className="text-xs text-slate-700" />
                 </section>
               )}
 
@@ -1657,8 +1674,8 @@ function ResumePreview({
                             <p className="text-xs font-semibold text-slate-700">{exp.company}</p>
                             <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                               {formatDateRange(exp.startDate, exp.endDate, exp.current) && (
-                                <span className="flex items-center gap-1">
-                                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                <span className="flex items-center gap-1 overflow-visible">
+                                  <svg className="w-3.5 h-3.5 overflow-visible shrink-0 text-slate-700 translate-y-[2px]" viewBox="-3 -3 30 30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2.5" ry="2.5"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                                   {formatDateRange(exp.startDate, exp.endDate, exp.current)}
                                 </span>
                               )}
@@ -1718,8 +1735,8 @@ function ResumePreview({
                           <p className="text-xs font-bold text-slate-900">{edu.degree}{edu.field && ` in ${edu.field}`}</p>
                           <p className="text-xs text-slate-700">{edu.school}</p>
                           {formatDateRange(edu.startDate, edu.endDate) && (
-                            <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1">
-                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                            <p className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 overflow-visible">
+                              <svg className="w-3.5 h-3.5 overflow-visible shrink-0 text-slate-700 translate-y-[2px]" viewBox="-3 -3 30 30" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2.5" ry="2.5"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
                               {formatDateRange(edu.startDate, edu.endDate)}
                             </p>
                           )}
@@ -1740,7 +1757,7 @@ function ResumePreview({
                           key={skill.id}
                           className="inline-flex items-center justify-center text-center px-2.5 py-1 text-[11px] font-semibold text-slate-800 bg-slate-100/90 border border-slate-300 rounded-md shadow-2xs leading-normal"
                         >
-                          <span className={isForPrint ? "-translate-y-[5px] inline-block" : "-translate-y-[4px] inline-block"}>
+                          <span className={isForPrint ? "-translate-y-[7px] inline-block" : "-translate-y-[6px] inline-block"}>
                             {skill.name}
                           </span>
                         </span>
@@ -2041,8 +2058,10 @@ function ResumePreview({
             <main className="space-y-2.5 flex-1">
               {summary && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    SUMMARY
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      SUMMARY
+                    </span>
                   </span>
                   <p className="text-xs text-slate-700 leading-relaxed text-justify break-words mt-0.5">{summary}</p>
                 </div>
@@ -2050,8 +2069,10 @@ function ResumePreview({
 
               {activeEducations.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    EDUCATION
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      EDUCATION
+                    </span>
                   </span>
                   <div className="space-y-2">
                     {activeEducations.map((edu) => (
@@ -2072,8 +2093,10 @@ function ResumePreview({
 
               {activeExperiences.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    RELEVANT EXPERIENCE
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      RELEVANT EXPERIENCE
+                    </span>
                   </span>
                   <div className="space-y-2.5">
                     {activeExperiences.map((exp) => (
@@ -2098,8 +2121,10 @@ function ResumePreview({
 
               {activeProjects.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    PROJECTS
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      PROJECTS
+                    </span>
                   </span>
                   <div className="space-y-2">
                     {activeProjects.map((proj) => (
@@ -2122,8 +2147,10 @@ function ResumePreview({
 
               {activeSkills.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    KEY SKILLS
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      KEY SKILLS
+                    </span>
                   </span>
                   <div className="grid grid-cols-4 gap-x-3 gap-y-1 text-xs text-slate-700 pt-0.5">
                     {activeSkills.map((s) => (
@@ -2138,8 +2165,10 @@ function ResumePreview({
 
               {activeLanguages.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    LANGUAGES
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      LANGUAGES
+                    </span>
                   </span>
                   <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-700 pt-0.5">
                     {activeLanguages.map((lang) => (
@@ -2155,8 +2184,10 @@ function ResumePreview({
 
               {activeReferences.length > 0 && (
                 <div>
-                  <span className="inline-block bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-0.5 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
-                    REFERENCES
+                  <span className="inline-flex items-center bg-[#f6d6c9] text-[#7c2d12] px-2.5 py-1 font-extrabold text-xs tracking-wider uppercase rounded-xs mb-1 font-montserrat">
+                    <span className={isForPrint ? "-translate-y-[6px] inline-block" : "-translate-y-[2px] inline-block"}>
+                      REFERENCES
+                    </span>
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 pt-0.5">
                     {activeReferences.map((ref) => (
