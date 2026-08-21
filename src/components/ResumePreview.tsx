@@ -1590,51 +1590,43 @@ function ResumePreview({
               </div>
 
               {/* Contact Information Bar */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-4 text-xs text-slate-600 border-t border-slate-200 pt-3">
-                <div className="space-y-1">
-                  {personalInfo.phone && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                      <span>{personalInfo.phone}</span>
-                    </div>
-                  )}
-                  {personalInfo.address && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                      <span>{personalInfo.address}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  {personalInfo.email && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                      <span className="break-all">{personalInfo.email}</span>
-                    </div>
-                  )}
-                  {personalInfo.website && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-                      <span className="break-all">{personalInfo.website}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  {personalInfo.linkedin && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
-                      <span className="break-all">{personalInfo.linkedin}</span>
-                    </div>
-                  )}
-                  {personalInfo.github && (
-                    <div className="flex items-center gap-1.5">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 shrink-0"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
-                      <span className="break-all">{personalInfo.github}</span>
-                    </div>
-                  )}
-                </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-4 text-xs text-slate-600 border-t border-slate-200 pt-3.5">
+                {personalInfo.phone && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span className="leading-none">{personalInfo.phone}</span>
+                  </div>
+                )}
+                {personalInfo.email && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span className="leading-none break-all">{personalInfo.email}</span>
+                  </div>
+                )}
+                {personalInfo.address && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span className="leading-none">{personalInfo.address}</span>
+                  </div>
+                )}
+                {personalInfo.website && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                    <span className="leading-none break-all">{personalInfo.website}</span>
+                  </div>
+                )}
+                {personalInfo.linkedin && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                    <span className="leading-none break-all">{personalInfo.linkedin}</span>
+                  </div>
+                )}
+                {personalInfo.github && (
+                  <div className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <svg className="w-3.5 h-3.5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
+                    <span className="leading-none break-all">{personalInfo.github}</span>
+                  </div>
+                )}
               </div>
             </header>
 
@@ -1644,7 +1636,7 @@ function ResumePreview({
               <div className="space-y-6">
                 {summary && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-3 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       SUMMARY
                     </h2>
                     <p className="text-xs text-slate-600 leading-relaxed text-justify break-words">{summary}</p>
@@ -1653,7 +1645,7 @@ function ResumePreview({
 
                 {activeExperiences.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-4 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       EXPERIENCE
                     </h2>
                     <div className="space-y-5">
@@ -1683,7 +1675,7 @@ function ResumePreview({
 
                 {activeProjects.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-4 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       PROJECTS
                     </h2>
                     <div className="space-y-4">
@@ -1716,7 +1708,7 @@ function ResumePreview({
               <div className="space-y-6">
                 {activeEducations.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-3 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       EDUCATION
                     </h2>
                     <div className="space-y-4">
@@ -1739,14 +1731,14 @@ function ResumePreview({
 
                 {activeSkills.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-3 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       SKILLS
                     </h2>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pt-0.5">
                       {activeSkills.map((skill) => (
                         <span
                           key={skill.id}
-                          className="px-2.5 py-1 text-[11px] font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-md shadow-2xs"
+                          className="inline-flex items-center justify-center text-center px-3 py-1.5 min-h-[28px] text-[11px] font-semibold text-slate-800 bg-slate-100/90 border border-slate-300 rounded-md shadow-2xs leading-none"
                         >
                           {skill.name}
                         </span>
@@ -1757,7 +1749,7 @@ function ResumePreview({
 
                 {activeLanguages.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-3 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       LANGUAGES
                     </h2>
                     <div className="space-y-3">
@@ -1796,7 +1788,7 @@ function ResumePreview({
 
                 {activeReferences.length > 0 && (
                   <div>
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-1 mb-3 font-montserrat">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b-2 border-slate-800 pb-2 mb-3.5 leading-normal font-montserrat">
                       REFERENCES
                     </h2>
                     <div className="space-y-3 text-xs text-slate-700">
