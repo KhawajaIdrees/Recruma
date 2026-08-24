@@ -16,14 +16,13 @@ const openai = new OpenAI({
   },
 });
 
-/** Free model fallbacks — order matters (first healthy model wins). */
+/** Free model fallbacks — order matters (fastest, high-throughput models first). */
 const FREE_MODELS = [
-  "openrouter/free",
-  "google/gemma-4-31b-it:free",
-  "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3.5-lightning:free",
   "liquid/lfm-2.5-2.6b:free",
+  "google/gemma-4-31b-it:free",
   "cohere/north-mini-code:free",
+  "openrouter/free",
 ];
 
 /** Safe messages returned to the browser — never include model IDs, keys, or provider payloads. */
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
     const errorLog: string[] = [];
     const MODEL_TIMEOUT = process.env.GEN_TIMEOUT_MS
       ? parseInt(process.env.GEN_TIMEOUT_MS, 10)
-      : 45000;
+      : 15000;
 
     for (let i = 0; i < FREE_MODELS.length; i++) {
       const modelName = FREE_MODELS[i];
@@ -123,6 +122,8 @@ export async function POST(req: Request) {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: prompt },
               ],
+              max_tokens: 1200,
+              temperature: 0.3,
             },
             { signal: controller.signal },
           )) as ResumeGenerationResponse;
