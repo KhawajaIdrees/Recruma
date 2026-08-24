@@ -18,10 +18,12 @@ const openai = new OpenAI({
 
 /** Free model fallbacks — order matters (first healthy model wins). */
 const FREE_MODELS = [
-  "nemotron-3-nano-30b-a3b:free",
-  "arcee-ai/trinity-large-preview:free",
-  "lfm-2.5-1.2b-thinking:free",
-  "molmo-2-8b:free",
+  "openrouter/free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "liquid/lfm-2.5-2.6b:free",
+  "cohere/north-mini-code:free",
 ];
 
 /** Safe messages returned to the browser — never include model IDs, keys, or provider payloads. */
@@ -33,7 +35,17 @@ const CLIENT_ERRORS = {
 } as const;
 
 function cleanJsonString(str: string) {
-  return str.replace(/^```(json)?\s*/i, "").replace(/\s*```$/, "");
+  let cleaned = str.trim();
+  const markdownMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  if (markdownMatch && markdownMatch[1]) {
+    cleaned = markdownMatch[1].trim();
+  }
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace >= firstBrace) {
+    cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
 }
 
 /** Short opaque id for correlating client reports with server logs. */
@@ -91,7 +103,7 @@ export async function POST(req: Request) {
       const label = `provider-${i + 1}`;
 
       try {
-        console.log(`[${id}] Attempting ${label}`);
+        console.log(`[${id}] Attempting ${label} (${modelName})`);
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => {
@@ -123,10 +135,10 @@ export async function POST(req: Request) {
 
         try {
           const data = JSON.parse(cleanedContent);
-          console.log(`[${id}] Success with ${label}`);
+          console.log(`[${id}] Success with ${label} (${modelName})`);
           return NextResponse.json({ success: true, data });
         } catch {
-          console.warn(`[${id}] ${label} returned invalid JSON`);
+          console.warn(`[${id}] ${label} (${modelName}) returned invalid JSON`);
           errorLog.push(`${label}: invalid_json`);
           continue;
         }
