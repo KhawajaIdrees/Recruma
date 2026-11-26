@@ -332,129 +332,288 @@ function ResumeBuilderFormContent() {
         );
       }
 
-      if (
-        result.success &&
-        result.data &&
-        typeof result.data === "object" &&
-        !Array.isArray(result.data)
-      ) {
-        const data = result.data;
-        const asString = (value: unknown) =>
-          typeof value === "string" ? value : "";
-        const asObject = (value: unknown): Record<string, unknown> =>
+      if (result.success && result.data) {
+        type AIRecord = Record<string, unknown>;
+        const asObject = (value: unknown): AIRecord =>
           value && typeof value === "object" && !Array.isArray(value)
-            ? value as Record<string, unknown>
+            ? value as AIRecord
             : {};
-
-        const generatedPersonalInfo = asObject(data.personalInfo);
-        setPersonalInfo((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            (["fullName", "email", "phone", "address", "linkedin", "github", "website"] as const)
-              .filter((field) => asString(generatedPersonalInfo[field]).trim())
-              .map((field) => [field, asString(generatedPersonalInfo[field])]),
-          ),
-        }));
-        if (typeof data.summary === "string" && data.summary.trim()) {
-          setSummary(data.summary);
-        }
-        if (Array.isArray(data.experiences)) {
-          setExperiences(
-            data.experiences.map((value: unknown) => {
-              const exp = asObject(value);
-              const endDate = asString(exp.endDate);
-              return {
-                id: crypto.randomUUID(),
-                company: asString(exp.company),
-                position: asString(exp.position),
-                startDate: asString(exp.startDate),
-                endDate: endDate === "Present" ? "" : endDate,
-                description: asString(exp.description),
-                current: endDate === "Present" || exp.current === true,
-              };
-            }),
-          );
-          if (data.experiences.length > 0) setShowExperience(true);
-        }
-        if (Array.isArray(data.educations)) {
-          setEducations(
-            data.educations.map((value: unknown) => {
-              const edu = asObject(value);
-              return {
-                id: crypto.randomUUID(),
-                school: asString(edu.school),
-                degree: asString(edu.degree),
-                field: asString(edu.field),
-                startDate: asString(edu.startDate),
-                endDate: asString(edu.endDate),
-                gpa: asString(edu.gpa),
-              };
-            }),
-          );
-        }
-        if (Array.isArray(data.projects)) {
-          setProjects(
-            data.projects.map((value: unknown) => {
-              const project = asObject(value);
-              return {
-                id: crypto.randomUUID(),
-                name: asString(project.name),
-                link: asString(project.link),
-                startDate: asString(project.startDate),
-                endDate: asString(project.endDate),
-                description: asString(project.description),
-                technologies: asString(project.technologies),
-              };
-            }),
-          );
-          if (data.projects.length > 0) setShowProjects(true);
-        }
-        if (Array.isArray(data.skills)) {
-          const sanitize = (n: string) => {
-            if (!n) return "";
-            const name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
-            return /^\++$/.test(name) ? "" : name;
-          };
-          const seen = new Set<string>();
-          const newSkills: Skill[] = [];
-          data.skills.forEach((raw: unknown) => {
-            const name = sanitize(
-              typeof raw === "string" ? raw : asString(asObject(raw).name),
+        const parseJson = (value: string): unknown => {
+          const trimmed = value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+          try {
+            return JSON.parse(trimmed);
+          } catch {
+            const start = Math.min(
+              ...[trimmed.indexOf("{"), trimmed.indexOf("[")].filter((index) => index >= 0),
             );
-            const key = name.toLowerCase();
-            if (name && !seen.has(key)) {
-              seen.add(key);
-              newSkills.push({ id: crypto.randomUUID(), name });
+            const end = Math.max(trimmed.lastIndexOf("}"), trimmed.lastIndexOf("]"));
+            if (!Number.isFinite(start) || end <= start) return null;
+            try {
+              return JSON.parse(trimmed.slice(start, end + 1));
+            } catch {
+              return null;
             }
-          });
-          setSkills(newSkills);
-        }
-        if (Array.isArray(data.languages)) {
-          setLanguages(
-            data.languages.map((value: unknown) => {
-              const language = asObject(value);
-              return {
-                id: crypto.randomUUID(),
-                name: asString(language.name),
-                proficiency: asString(language.proficiency),
-              };
-            }),
+          }
+        };
+        const asRecord = (value: unknown): AIRecord => {
+          if (typeof value === "string") {
+            const parsed = parseJson(value);
+            return asObject(parsed);
+          }
+          return asObject(value);
+        };
+        const normalizeKey = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const read = (object: AIRecord, ...keys: string[]): unknown => {
+          const wanted = new Set(keys.map(normalizeKey));
+          const entry = Object.entries(object).find(([key]) =>
+            wanted.has(normalizeKey(key)),
           );
+          return entry?.[1];
+        };
+        const text = (value: unknown): string => {
+          if (typeof value === "string" || typeof value === "number") {
+            return String(value).trim();
+          }
+          if (Array.isArray(value)) {
+            return value.map(text).filter(Boolean).join("\n");
+          }
+          return "";
+        };
+        const resumeSectionKeys = [
+          "personalInfo",
+          "personalInformation",
+          "personalDetails",
+          "contact",
+          "contactInfo",
+          "contactInformation",
+          "fullName",
+          "name",
+          "email",
+          "summary",
+          "professionalSummary",
+          "experiences",
+          "experience",
+          "workExperience",
+          "professionalExperience",
+          "employment",
+          "employmentHistory",
+          "education",
+          "educations",
+          "educationHistory",
+          "educationalBackground",
+          "projects",
+          "skills",
+          "technicalSkills",
+          "skillSet",
+          "languages",
+          "spokenLanguages",
+          "references",
+        ];
+        const wrapperKeys = new Set(
+          ["resume", "resumeData", "generatedResume", "result", "data", "output", "content", "response"]
+            .map(normalizeKey),
+        );
+        const findResumeData = (value: unknown, depth = 0): AIRecord => {
+          if (depth > 6) return {};
+          if (typeof value === "string") {
+            const parsed = parseJson(value);
+            return parsed === null ? {} : findResumeData(parsed, depth + 1);
+          }
+          if (Array.isArray(value)) {
+            for (const entry of value) {
+              const found = findResumeData(entry, depth + 1);
+              if (Object.keys(found).length) return found;
+            }
+            return {};
+          }
+          const candidate = asObject(value);
+          if (!Object.keys(candidate).length) return {};
+          if (resumeSectionKeys.some((key) => read(candidate, key) !== undefined)) {
+            return candidate;
+          }
+
+          for (const [key, nestedValue] of Object.entries(candidate)) {
+            if (
+              (typeof nestedValue === "string" && wrapperKeys.has(normalizeKey(key))) ||
+              (nestedValue && typeof nestedValue === "object")
+            ) {
+              const nestedData = findResumeData(nestedValue, depth + 1);
+              if (Object.keys(nestedData).length) return nestedData;
+            }
+          }
+
+          return {};
+        };
+        const data = findResumeData(result.data);
+        if (!Object.keys(data).length) {
+          console.error("AI response did not contain recognizable resume fields:", Object.keys(asObject(result.data)));
+          throw new Error("The AI response format was not recognized. Please try again.");
         }
-        if (Array.isArray(data.references)) {
-          setReferences(
-            data.references.map((value: unknown) => {
-              const reference = asObject(value);
-              return {
-                id: crypto.randomUUID(),
-                name: asString(reference.name),
-                relationship: asString(reference.relationship),
-                company: asString(reference.company),
-                email: asString(reference.email),
-                phone: asString(reference.phone),
-              };
-            }),
-          );
+        const section = (...keys: string[]): unknown[] => {
+          let value = read(data, ...keys);
+          if (typeof value === "string") {
+            const parsed = parseJson(value);
+            if (parsed !== null) value = parsed;
+          }
+          if (Array.isArray(value)) return value;
+          if (value && typeof value === "object") return [value];
+          if (typeof value === "string" && value.trim()) {
+            return value.split(/\n|,(?!\s*(?:Inc|LLC|Ltd)\b)/i).filter(Boolean);
+          }
+          return [];
+        };
+        let filledCount = 0;
+
+        const generatedPersonalInfo = asRecord(
+          read(data, "personalInfo", "personalInformation", "personalDetails", "contactInfo", "contactDetails", "contact"),
+        );
+        const personalFields = {
+          fullName: text(read(generatedPersonalInfo, "fullName", "name")),
+          email: text(read(generatedPersonalInfo, "email")),
+          phone: text(read(generatedPersonalInfo, "phone", "phoneNumber", "mobile")),
+          address: text(read(generatedPersonalInfo, "address", "location", "city")),
+          linkedin: text(read(generatedPersonalInfo, "linkedin", "linkedInUrl")),
+          github: text(read(generatedPersonalInfo, "github", "githubUrl")),
+          website: text(read(generatedPersonalInfo, "website", "portfolio", "websiteUrl")),
+        };
+        if (!Object.values(personalFields).some(Boolean)) {
+          personalFields.fullName = text(read(data, "fullName", "name"));
+          personalFields.email = text(read(data, "email"));
+          personalFields.phone = text(read(data, "phone", "phoneNumber", "mobile"));
+          personalFields.address = text(read(data, "address", "location", "city"));
+          personalFields.linkedin = text(read(data, "linkedin", "linkedInUrl"));
+          personalFields.github = text(read(data, "github", "githubUrl"));
+          personalFields.website = text(read(data, "website", "portfolio", "websiteUrl"));
+        }
+        if (Object.values(personalFields).some(Boolean)) {
+          filledCount += Object.values(personalFields).filter(Boolean).length;
+          setPersonalInfo((prev) => ({
+            ...prev,
+            ...Object.fromEntries(
+              Object.entries(personalFields).filter(([, value]) => value),
+            ),
+          }));
+        }
+
+        const generatedSummary = text(read(data, "summary", "professionalSummary", "profile"));
+        if (generatedSummary) {
+          setSummary(generatedSummary);
+          filledCount++;
+        }
+
+        const generatedExperiences = section("experiences", "experience", "workExperience", "professionalExperience", "workHistory", "employment", "employmentHistory")
+          .map((value) => {
+            const exp = asObject(value);
+            const endDate = text(read(exp, "endDate", "to", "end"));
+            const experience: Experience = {
+              id: crypto.randomUUID(),
+              company: text(read(exp, "company", "companyName", "employer", "organization")),
+              position: text(read(exp, "position", "title", "jobTitle", "role")),
+              startDate: text(read(exp, "startDate", "from", "start")),
+              endDate: endDate.toLowerCase() === "present" ? "" : endDate,
+              description: text(read(exp, "description", "responsibilities", "achievements", "highlights")),
+              current: endDate.toLowerCase() === "present" || read(exp, "current", "isCurrent") === true,
+            };
+            return experience.company || experience.position || experience.description ? experience : null;
+          })
+          .filter((value): value is Experience => value !== null);
+        if (generatedExperiences.length) {
+          setExperiences(generatedExperiences);
+          setShowExperience(true);
+          filledCount += generatedExperiences.length;
+        }
+
+        const generatedEducations = section("educations", "education", "educationHistory", "educationalBackground")
+          .map((value) => {
+            const edu = asObject(value);
+            const education: Education = {
+              id: crypto.randomUUID(),
+              school: text(read(edu, "school", "institution", "institutionName", "university", "college")),
+              degree: text(read(edu, "degree", "qualification")),
+              field: text(read(edu, "field", "fieldOfStudy", "major")),
+              startDate: text(read(edu, "startDate", "from", "start")),
+              endDate: text(read(edu, "endDate", "to", "end", "graduationYear")),
+              gpa: text(read(edu, "gpa", "grade")),
+            };
+            return education.school || education.degree || education.field ? education : null;
+          })
+          .filter((value): value is Education => value !== null);
+        if (generatedEducations.length) {
+          setEducations(generatedEducations);
+          filledCount += generatedEducations.length;
+        }
+
+        const generatedProjects = section("projects", "portfolioProjects")
+          .map((value) => {
+            const project = asObject(value);
+            const entry: Project = {
+              id: crypto.randomUUID(),
+              name: text(read(project, "name", "title", "projectName")),
+              link: text(read(project, "link", "url")),
+              startDate: text(read(project, "startDate", "from", "start")),
+              endDate: text(read(project, "endDate", "to", "end")),
+              description: text(read(project, "description", "details")),
+              technologies: text(read(project, "technologies", "techStack", "tools")),
+            };
+            return entry.name || entry.description ? entry : null;
+          })
+          .filter((value): value is Project => value !== null);
+        if (generatedProjects.length) {
+          setProjects(generatedProjects);
+          setShowProjects(true);
+          filledCount += generatedProjects.length;
+        }
+
+        const generatedSkills = section("skills", "technicalSkills", "skillSet")
+          .flatMap((value) => {
+            if (typeof value === "string") return value.split(/[,;\n]/);
+            const skill = asObject(value);
+            return [text(read(skill, "name", "skill", "value"))];
+          })
+          .map((name) => name.replace(/\s+/g, " ").trim())
+          .filter((name, index, values) => name && values.indexOf(name) === index);
+        if (generatedSkills.length) {
+          setSkills(generatedSkills.map((name) => ({ id: crypto.randomUUID(), name })));
+          filledCount += generatedSkills.length;
+        }
+
+        const generatedLanguages = section("languages", "spokenLanguages")
+          .map((value) => {
+            const language = typeof value === "string"
+              ? { name: value, proficiency: "" }
+              : asObject(value);
+            return {
+              id: crypto.randomUUID(),
+              name: text(read(language, "name", "language")),
+              proficiency: text(read(language, "proficiency", "level", "fluency")),
+            };
+          })
+          .filter((language) => language.name);
+        if (generatedLanguages.length) {
+          setLanguages(generatedLanguages);
+          filledCount += generatedLanguages.length;
+        }
+
+        const generatedReferences = section("references", "professionalReferences")
+          .map((value) => {
+            const reference = asObject(value);
+            return {
+              id: crypto.randomUUID(),
+              name: text(read(reference, "name", "fullName")),
+              relationship: text(read(reference, "relationship", "title")),
+              company: text(read(reference, "company", "organization")),
+              email: text(read(reference, "email")),
+              phone: text(read(reference, "phone", "phoneNumber")),
+            };
+          })
+          .filter((reference) => reference.name);
+        if (generatedReferences.length) {
+          setReferences(generatedReferences);
+          filledCount += generatedReferences.length;
+        }
+
+        if (filledCount === 0) {
+          throw new Error("AI returned successfully but did not provide any resume details. Please add more detail to your prompt and try again.");
         }
         setShowAiModal(false);
         setAiPrompt("");
@@ -464,9 +623,7 @@ function ResumeBuilderFormContent() {
           variant: "success",
         });
       } else {
-        throw new Error(
-          typeof result.error === "string" ? result.error : "Invalid AI response",
-        );
+        throw new Error(typeof result.error === "string" ? result.error : "Invalid AI response");
       }
     } catch (error) {
       console.error("Resume generation failed:", error);

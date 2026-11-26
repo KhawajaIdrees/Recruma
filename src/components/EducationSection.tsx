@@ -27,16 +27,15 @@ export default function EducationSection({
             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
               Education #{index + 1}
             </span>
-            {index > 0 && (
-              <button
-                type="button"
-                onClick={() => onRemove(edu.id)}
-                className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors"
-                title="Remove Education"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onRemove(edu.id)}
+              className="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors"
+              title="Remove Education"
+              aria-label={`Remove education ${index + 1}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
           </div>
 
           <input
