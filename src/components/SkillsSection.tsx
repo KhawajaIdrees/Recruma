@@ -27,16 +27,15 @@ function SkillsSection({
               onChange={(e) => onUpdate(skill.id, e.target.value)}
               className="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white text-slate-900 placeholder:text-slate-400"
             />
-            {index > 0 && (
-              <button
-                type="button"
-                onClick={() => onRemove(skill.id)}
-                className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors shrink-0"
-                title="Remove Skill"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => onRemove(skill.id)}
+              className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors shrink-0"
+              title="Remove Skill"
+              aria-label={`Remove skill ${index + 1}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
           </div>
         ))}
       </div>

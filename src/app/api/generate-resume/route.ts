@@ -82,14 +82,17 @@ export async function POST(req: Request) {
       return clientError(CLIENT_ERRORS.invalidRequest, 400, id);
     }
 
-    const systemPrompt = `You are an expert resume writer. Return a valid JSON object. No markdown. No conversation.
-    Structure:
+    const systemPrompt = `You are an expert resume writer. Return a valid JSON object only. No markdown or conversation. Use only facts supported by the user's prompt; leave unknown values as empty strings, use empty arrays for sections with no details, and do not invent details.
+    Return this exact structure:
     {
-      "personalInfo": { "fullName": "", "email": "", "phone": "", "address": "", "linkedin": "", "github": "" },
+      "personalInfo": { "fullName": "", "email": "", "phone": "", "address": "", "linkedin": "", "github": "", "website": "" },
       "summary": "",
       "experiences": [ { "company": "", "position": "", "startDate": "", "endDate": "", "description": "", "current": false } ],
       "educations": [ { "school": "", "degree": "", "field": "", "startDate": "", "endDate": "", "gpa": "" } ],
-      "skills": [ "Skill1", "Skill2" ]
+      "projects": [ { "name": "", "link": "", "startDate": "", "endDate": "", "description": "", "technologies": "" } ],
+      "skills": [ "Skill1", "Skill2" ],
+      "languages": [ { "name": "", "proficiency": "" } ],
+      "references": [ { "name": "", "relationship": "", "company": "", "email": "", "phone": "" } ]
     }`;
 
     const errorLog: string[] = [];
@@ -122,7 +125,7 @@ export async function POST(req: Request) {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: prompt },
               ],
-              max_tokens: 1200,
+              max_tokens: 2400,
               temperature: 0.3,
             },
             { signal: controller.signal },

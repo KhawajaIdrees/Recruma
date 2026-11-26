@@ -323,51 +323,138 @@ function ResumeBuilderFormContent() {
         }),
       });
 
+      const result = await response.json();
       if (!response.ok) {
-        throw new Error("Failed to generate resume");
+        throw new Error(
+          typeof result.error === "string"
+            ? result.error
+            : "Failed to generate resume",
+        );
       }
 
-      const responseText = await response.text();
-      const result = JSON.parse(responseText);
+      if (
+        result.success &&
+        result.data &&
+        typeof result.data === "object" &&
+        !Array.isArray(result.data)
+      ) {
+        const data = result.data;
+        const asString = (value: unknown) =>
+          typeof value === "string" ? value : "";
+        const asObject = (value: unknown): Record<string, unknown> =>
+          value && typeof value === "object" && !Array.isArray(value)
+            ? value as Record<string, unknown>
+            : {};
 
-      if (result.success && result.data) {
-        if (result.data.personalInfo) setPersonalInfo((prev) => ({ ...prev, ...result.data.personalInfo }));
-        if (result.data.summary) setSummary(result.data.summary);
-        if (result.data.experiences && Array.isArray(result.data.experiences)) {
+        const generatedPersonalInfo = asObject(data.personalInfo);
+        setPersonalInfo((prev) => ({
+          ...prev,
+          ...Object.fromEntries(
+            (["fullName", "email", "phone", "address", "linkedin", "github", "website"] as const)
+              .filter((field) => asString(generatedPersonalInfo[field]).trim())
+              .map((field) => [field, asString(generatedPersonalInfo[field])]),
+          ),
+        }));
+        if (typeof data.summary === "string" && data.summary.trim()) {
+          setSummary(data.summary);
+        }
+        if (Array.isArray(data.experiences)) {
           setExperiences(
-            result.data.experiences.map((exp: Omit<Experience, "id">) => ({
-              ...exp,
-              id: Date.now().toString() + Math.random().toString(),
-              endDate: exp.endDate === "Present" ? "" : exp.endDate,
-              current: exp.endDate === "Present" || exp.current,
-            }))
+            data.experiences.map((value: unknown) => {
+              const exp = asObject(value);
+              const endDate = asString(exp.endDate);
+              return {
+                id: crypto.randomUUID(),
+                company: asString(exp.company),
+                position: asString(exp.position),
+                startDate: asString(exp.startDate),
+                endDate: endDate === "Present" ? "" : endDate,
+                description: asString(exp.description),
+                current: endDate === "Present" || exp.current === true,
+              };
+            }),
           );
+          if (data.experiences.length > 0) setShowExperience(true);
         }
-        if (result.data.educations && Array.isArray(result.data.educations)) {
+        if (Array.isArray(data.educations)) {
           setEducations(
-            result.data.educations.map((edu: Omit<Education, "id">) => ({
-              ...edu,
-              id: Date.now().toString() + Math.random().toString(),
-            }))
+            data.educations.map((value: unknown) => {
+              const edu = asObject(value);
+              return {
+                id: crypto.randomUUID(),
+                school: asString(edu.school),
+                degree: asString(edu.degree),
+                field: asString(edu.field),
+                startDate: asString(edu.startDate),
+                endDate: asString(edu.endDate),
+                gpa: asString(edu.gpa),
+              };
+            }),
           );
         }
-        if (result.data.skills && Array.isArray(result.data.skills)) {
+        if (Array.isArray(data.projects)) {
+          setProjects(
+            data.projects.map((value: unknown) => {
+              const project = asObject(value);
+              return {
+                id: crypto.randomUUID(),
+                name: asString(project.name),
+                link: asString(project.link),
+                startDate: asString(project.startDate),
+                endDate: asString(project.endDate),
+                description: asString(project.description),
+                technologies: asString(project.technologies),
+              };
+            }),
+          );
+          if (data.projects.length > 0) setShowProjects(true);
+        }
+        if (Array.isArray(data.skills)) {
           const sanitize = (n: string) => {
             if (!n) return "";
-            let name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+            const name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
             return /^\++$/.test(name) ? "" : name;
           };
           const seen = new Set<string>();
           const newSkills: Skill[] = [];
-          result.data.skills.forEach((raw: string) => {
-            const name = sanitize(raw);
+          data.skills.forEach((raw: unknown) => {
+            const name = sanitize(
+              typeof raw === "string" ? raw : asString(asObject(raw).name),
+            );
             const key = name.toLowerCase();
             if (name && !seen.has(key)) {
               seen.add(key);
-              newSkills.push({ id: Date.now().toString() + Math.random().toString(), name });
+              newSkills.push({ id: crypto.randomUUID(), name });
             }
           });
           setSkills(newSkills);
+        }
+        if (Array.isArray(data.languages)) {
+          setLanguages(
+            data.languages.map((value: unknown) => {
+              const language = asObject(value);
+              return {
+                id: crypto.randomUUID(),
+                name: asString(language.name),
+                proficiency: asString(language.proficiency),
+              };
+            }),
+          );
+        }
+        if (Array.isArray(data.references)) {
+          setReferences(
+            data.references.map((value: unknown) => {
+              const reference = asObject(value);
+              return {
+                id: crypto.randomUUID(),
+                name: asString(reference.name),
+                relationship: asString(reference.relationship),
+                company: asString(reference.company),
+                email: asString(reference.email),
+                phone: asString(reference.phone),
+              };
+            }),
+          );
         }
         setShowAiModal(false);
         setAiPrompt("");
@@ -377,13 +464,18 @@ function ResumeBuilderFormContent() {
           variant: "success",
         });
       } else {
-        throw new Error("Invalid AI response");
+        throw new Error(
+          typeof result.error === "string" ? result.error : "Invalid AI response",
+        );
       }
     } catch (error) {
-      console.error("Resume generation failed");
+      console.error("Resume generation failed:", error);
       dialog.alert({
         title: "Could not generate resume",
-        message: "Something went wrong while generating your resume. Please try again in a moment.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong while generating your resume. Please try again in a moment.",
         variant: "error",
       });
     } finally {
@@ -460,7 +552,7 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
         if (result.data.skills && Array.isArray(result.data.skills)) {
           const sanitize = (n: string) => {
             if (!n) return "";
-            let name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+            const name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
             return /^\++$/.test(name) ? "" : name;
           };
           const seen = new Set<string>();
@@ -762,7 +854,7 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
               </button>
             </div>
             <p className="text-slate-600 mb-4 font-poppins">
-              Describe your professional background, experience, education, and skills. Our AI will generate your resume entries.
+              Describe your professional background, experience, education, projects, skills, languages, and any references. Our AI will fill in the matching resume fields.
             </p>
             <button
               type="button"
@@ -774,7 +866,7 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
             <textarea
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="Describe your name, contact info, work history, education, skills, and career goals..."
+              placeholder="Describe your name, contact info, work history, education, projects, skills, languages, and career goals..."
               rows={8}
               className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-900 focus:border-transparent font-poppins resize-none mb-4 text-slate-900 placeholder:text-slate-400"
             />
