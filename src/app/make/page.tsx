@@ -675,38 +675,72 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
         body: JSON.stringify({ prompt }),
       });
 
+      const result = await response.json();
       if (!response.ok) {
-        throw new Error("Failed to improve resume with AI.");
+        throw new Error(
+          typeof result.error === "string"
+            ? result.error
+            : "Failed to improve resume with AI.",
+        );
       }
 
-      const result = await response.json();
-
-      if (result.success && result.data) {
-        if (result.data.personalInfo) {
-          setPersonalInfo((prev) => ({ ...prev, ...result.data.personalInfo }));
+      if (
+        result.success &&
+        result.data &&
+        typeof result.data === "object" &&
+        !Array.isArray(result.data)
+      ) {
+        const data = result.data;
+        let improvedAny = false;
+        if (data.personalInfo && typeof data.personalInfo === "object") {
+          const personalInfoUpdates = Object.fromEntries(
+            Object.entries(data.personalInfo).filter(
+              ([, value]) => typeof value === "string" && value.trim(),
+            ),
+          );
+          if (Object.keys(personalInfoUpdates).length > 0) {
+            setPersonalInfo((prev) => ({ ...prev, ...personalInfoUpdates }));
+            improvedAny = true;
+          }
         }
-        if (result.data.summary) {
-          setSummary(result.data.summary);
+        if (typeof data.summary === "string" && data.summary.trim()) {
+          setSummary(data.summary);
+          improvedAny = true;
         }
-        if (result.data.experiences && Array.isArray(result.data.experiences)) {
+        if (Array.isArray(data.experiences) && data.experiences.length > 0) {
           setExperiences(
-            result.data.experiences.map((exp: Omit<Experience, "id">, idx: number) => ({
-              ...exp,
-              id: experiences[idx]?.id || Date.now().toString() + Math.random().toString(),
-              endDate: exp.endDate === "Present" ? "" : exp.endDate,
-              current: exp.endDate === "Present" || exp.current,
-            }))
+            data.experiences.map((value: unknown, idx: number) => {
+              const exp = value && typeof value === "object" && !Array.isArray(value)
+                ? value as Partial<Experience>
+                : {};
+              const endDate = typeof exp.endDate === "string" ? exp.endDate : "";
+              return {
+                ...experiences[idx],
+                ...exp,
+                id: experiences[idx]?.id || crypto.randomUUID(),
+                endDate: endDate === "Present" ? "" : endDate,
+                current: endDate === "Present" || exp.current === true,
+              };
+            }),
           );
+          improvedAny = true;
         }
-        if (result.data.educations && Array.isArray(result.data.educations)) {
+        if (Array.isArray(data.educations) && data.educations.length > 0) {
           setEducations(
-            result.data.educations.map((edu: Omit<Education, "id">, idx: number) => ({
-              ...edu,
-              id: educations[idx]?.id || Date.now().toString() + Math.random().toString(),
-            }))
+            data.educations.map((value: unknown, idx: number) => {
+              const edu = value && typeof value === "object" && !Array.isArray(value)
+                ? value as Partial<Education>
+                : {};
+              return {
+                ...educations[idx],
+                ...edu,
+                id: educations[idx]?.id || crypto.randomUUID(),
+              };
+            }),
           );
+          improvedAny = true;
         }
-        if (result.data.skills && Array.isArray(result.data.skills)) {
+        if (Array.isArray(data.skills) && data.skills.length > 0) {
           const sanitize = (n: string) => {
             if (!n) return "";
             const name = n.replace(/\r/g, "").replace(/\s+/g, " ").trim();
@@ -714,7 +748,12 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
           };
           const seen = new Set<string>();
           const newSkills: Skill[] = [];
-          result.data.skills.forEach((raw: string) => {
+          data.skills.forEach((value: unknown) => {
+            const raw = typeof value === "string"
+              ? value
+              : value && typeof value === "object" && "name" in value && typeof value.name === "string"
+                ? value.name
+                : "";
             const name = sanitize(raw);
             const key = name.toLowerCase();
             if (name && !seen.has(key)) {
@@ -722,17 +761,32 @@ ${JSON.stringify({ personalInfo, summary, experiences, educations, skills, langu
               newSkills.push({ id: Date.now().toString() + Math.random().toString(), name });
             }
           });
-          if (newSkills.length > 0) setSkills(newSkills);
+          if (newSkills.length > 0) {
+            setSkills(newSkills);
+            improvedAny = true;
+          }
         }
 
+        if (!improvedAny) {
+          throw new Error("The AI did not return any improved resume details. Please try again.");
+        }
         setImproveSuccess(true);
         setTimeout(() => setImproveSuccess(false), 5000);
+      } else {
+        throw new Error(
+          typeof result.error === "string"
+            ? result.error
+            : "The AI returned an invalid resume response.",
+        );
       }
     } catch (error) {
-      console.error("Improve resume failed");
+      console.error("Improve resume failed:", error);
       dialog.alert({
         title: "Could not improve resume",
-        message: "We could not polish your resume right now. Please try again shortly.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "We could not polish your resume right now. Please try again shortly.",
         variant: "error",
       });
     } finally {

@@ -16,20 +16,20 @@ const openai = new OpenAI({
   },
 });
 
-/** Free model fallbacks — order matters (fastest, high-throughput models first). */
+/** Free model fallbacks verified against OpenRouter's current model catalog. */
 const FREE_MODELS = [
-  "nvidia/nemotron-3.5-lightning:free",
-  "liquid/lfm-2.5-2.6b:free",
-  "google/gemma-4-31b-it:free",
-  "cohere/north-mini-code:free",
-  "openrouter/free",
+  { id: "baidu/ernie-5.5-flash-preview:free", supportsJsonMode: true },
+  { id: "recursive/flint-v1.0:free", supportsJsonMode: true },
+  { id: "nvidia/nemotron-3.5-lightning:free", supportsJsonMode: false },
+  { id: "liquid/lfm-3-1.7b:free", supportsJsonMode: true },
+  { id: "nvidia/nemotron-3-ultra-550b-a55b:free", supportsJsonMode: false },
 ];
 
 /** Safe messages returned to the browser — never include model IDs, keys, or provider payloads. */
 const CLIENT_ERRORS = {
   missingKey: "Resume generation is temporarily unavailable. Please try again later.",
   invalidRequest: "We could not process that request. Please check your input and try again.",
-  allFailed: "We could not generate your resume right now. Please try again in a moment.",
+  allFailed: "AI providers are temporarily unavailable or busy. Please try again in a minute.",
   unexpected: "Something went wrong. Please try again.",
 } as const;
 
@@ -101,7 +101,8 @@ export async function POST(req: Request) {
       : 15000;
 
     for (let i = 0; i < FREE_MODELS.length; i++) {
-      const modelName = FREE_MODELS[i];
+      const model = FREE_MODELS[i];
+      const modelName = model.id;
       const label = `provider-${i + 1}`;
 
       try {
@@ -125,6 +126,9 @@ export async function POST(req: Request) {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: prompt },
               ],
+              ...(model.supportsJsonMode
+                ? { response_format: { type: "json_object" as const } }
+                : {}),
               max_tokens: 2400,
               temperature: 0.3,
             },
